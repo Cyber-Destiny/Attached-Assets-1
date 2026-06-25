@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ENSNAKE Affiliate System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: affiliate
+    description: Affiliate self-service
+  - name: admin
+    description: Admin operations
+  - name: withdrawals
+    description: Withdrawal management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,451 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register new affiliate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      tags: [auth]
+      summary: Send password reset email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotPasswordInput"
+      responses:
+        "200":
+          description: Email sent
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+
+  /affiliates/me/stats:
+    get:
+      operationId: getMyStats
+      tags: [affiliate]
+      summary: Get current affiliate overview stats
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AffiliateStats"
+
+  /affiliates/me/stats/daily:
+    get:
+      operationId: getMyDailyStats
+      tags: [affiliate]
+      summary: Get daily chart data for current affiliate
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Daily stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyStat"
+
+  /affiliates/me/referred-users:
+    get:
+      operationId: getMyReferredUsers
+      tags: [affiliate]
+      summary: Get users referred by current affiliate
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Referred users
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferredUserList"
+
+  /affiliates/me/withdrawals:
+    get:
+      operationId: getMyWithdrawals
+      tags: [affiliate]
+      summary: Get withdrawal history for current affiliate
+      responses:
+        "200":
+          description: Withdrawals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Withdrawal"
+    post:
+      operationId: requestWithdrawal
+      tags: [affiliate]
+      summary: Request a withdrawal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WithdrawalInput"
+      responses:
+        "201":
+          description: Withdrawal requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+        "400":
+          description: Bad request
+
+  /affiliates/me/notifications:
+    get:
+      operationId: getMyNotifications
+      tags: [affiliate]
+      summary: Get notifications for current affiliate
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin overview stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/stats/daily:
+    get:
+      operationId: getAdminDailyStats
+      tags: [admin]
+      summary: Get platform daily stats for admin
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: Daily stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyStat"
+
+  /admin/affiliates:
+    get:
+      operationId: listAffiliates
+      tags: [admin]
+      summary: List all affiliates
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Affiliate list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AffiliateList"
+    post:
+      operationId: createAffiliate
+      tags: [admin]
+      summary: Create a new affiliate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AffiliateInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+
+  /admin/affiliates/{id}:
+    get:
+      operationId: getAffiliate
+      tags: [admin]
+      summary: Get affiliate by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Affiliate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAffiliate
+      tags: [admin]
+      summary: Update affiliate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AffiliateUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+    delete:
+      operationId: deleteAffiliate
+      tags: [admin]
+      summary: Delete affiliate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /admin/affiliates/{id}/suspend:
+    patch:
+      operationId: suspendAffiliate
+      tags: [admin]
+      summary: Suspend an affiliate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Suspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+
+  /admin/affiliates/{id}/activate:
+    patch:
+      operationId: activateAffiliate
+      tags: [admin]
+      summary: Activate an affiliate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Activated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Affiliate"
+
+  /admin/affiliates/{id}/stats:
+    get:
+      operationId: getAffiliateStats
+      tags: [admin]
+      summary: Get stats for a specific affiliate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AffiliateStats"
+
+  /admin/withdrawals:
+    get:
+      operationId: listWithdrawals
+      tags: [admin]
+      summary: List all withdrawal requests
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Withdrawals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WithdrawalList"
+
+  /admin/withdrawals/{id}/approve:
+    patch:
+      operationId: approveWithdrawal
+      tags: [admin]
+      summary: Approve a withdrawal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+
+  /admin/withdrawals/{id}/reject:
+    patch:
+      operationId: rejectWithdrawal
+      tags: [admin]
+      summary: Reject a withdrawal
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +483,314 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    RegisterInput:
+      type: object
+      required: [fullName, email, username, password, referralCode]
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        username:
+          type: string
+        password:
+          type: string
+        referralCode:
+          type: string
+
+    ForgotPasswordInput:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, affiliate]
+      properties:
+        token:
+          type: string
+        affiliate:
+          $ref: "#/components/schemas/Affiliate"
+
+    Affiliate:
+      type: object
+      required: [id, fullName, email, username, referralCode, referralLink, commissionPercent, status, createdAt, role]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+        username:
+          type: string
+        referralCode:
+          type: string
+        referralLink:
+          type: string
+        commissionPercent:
+          type: number
+        status:
+          type: string
+          enum: [active, suspended, pending]
+        role:
+          type: string
+          enum: [affiliate, admin]
+        emailVerified:
+          type: boolean
+        createdAt:
+          type: string
+
+    AffiliateInput:
+      type: object
+      required: [fullName, email, username, referralCode, commissionPercent]
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        username:
+          type: string
+        referralCode:
+          type: string
+        commissionPercent:
+          type: number
+        password:
+          type: string
+
+    AffiliateUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        email:
+          type: string
+        commissionPercent:
+          type: number
+        status:
+          type: string
+
+    AffiliateList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AffiliateWithStats"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    AffiliateWithStats:
+      type: object
+      required: [id, fullName, username, referralCode, status, commissionPercent, createdAt, signups, depositors, revenueGenerated, commissionEarned]
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        email:
+          type: string
+        username:
+          type: string
+        referralCode:
+          type: string
+        commissionPercent:
+          type: number
+        status:
+          type: string
+        createdAt:
+          type: string
+        signups:
+          type: integer
+        depositors:
+          type: integer
+        revenueGenerated:
+          type: number
+        commissionEarned:
+          type: number
+
+    AffiliateStats:
+      type: object
+      required: [totalClicks, totalSignups, depositors, totalWagered, platformRevenue, totalCommission, totalPaid, availableBalance]
+      properties:
+        totalClicks:
+          type: integer
+        totalSignups:
+          type: integer
+        depositors:
+          type: integer
+        totalWagered:
+          type: number
+        platformRevenue:
+          type: number
+        totalCommission:
+          type: number
+        totalPaid:
+          type: number
+        availableBalance:
+          type: number
+
+    DailyStat:
+      type: object
+      required: [date, clicks, signups, deposits, wagerVolume, revenue, commissions]
+      properties:
+        date:
+          type: string
+        clicks:
+          type: integer
+        signups:
+          type: integer
+        deposits:
+          type: integer
+        wagerVolume:
+          type: number
+        revenue:
+          type: number
+        commissions:
+          type: number
+
+    ReferredUser:
+      type: object
+      required: [id, username, joinDate, hasDeposited, totalWagered, revenueGenerated, commissionGenerated]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        joinDate:
+          type: string
+        hasDeposited:
+          type: boolean
+        totalWagered:
+          type: number
+        revenueGenerated:
+          type: number
+        commissionGenerated:
+          type: number
+
+    ReferredUserList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferredUser"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    Withdrawal:
+      type: object
+      required: [id, affiliateId, amount, bankName, accountNumber, accountName, status, createdAt]
+      properties:
+        id:
+          type: integer
+        affiliateId:
+          type: integer
+        affiliateName:
+          type: string
+        affiliateUsername:
+          type: string
+        amount:
+          type: number
+        bankName:
+          type: string
+        accountNumber:
+          type: string
+        accountName:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        transactionId:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    WithdrawalInput:
+      type: object
+      required: [amount, bankName, accountNumber, accountName]
+      properties:
+        amount:
+          type: number
+        bankName:
+          type: string
+        accountNumber:
+          type: string
+        accountName:
+          type: string
+
+    WithdrawalList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Withdrawal"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    AdminStats:
+      type: object
+      required: [totalAffiliates, activeAffiliates, totalSignups, totalDeposits, totalWagered, totalPlatformRevenue, totalCommissionsOwed, pendingWithdrawals]
+      properties:
+        totalAffiliates:
+          type: integer
+        activeAffiliates:
+          type: integer
+        totalSignups:
+          type: integer
+        totalDeposits:
+          type: integer
+        totalWagered:
+          type: number
+        totalPlatformRevenue:
+          type: number
+        totalCommissionsOwed:
+          type: number
+        pendingWithdrawals:
+          type: number
+
+    Notification:
+      type: object
+      required: [id, type, message, read, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        message:
+          type: string
+        read:
+          type: boolean
+        createdAt:
+          type: string
