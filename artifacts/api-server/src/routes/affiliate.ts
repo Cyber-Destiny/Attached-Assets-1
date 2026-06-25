@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { affiliatesTable, referredUsersTable, dailyStatsTable, withdrawalsTable, notificationsTable } from "@workspace/db";
-import { eq, and, desc, ilike, or, count, sum, sql } from "drizzle-orm";
+import { affiliatesTable, referredUsersTable, dailyStatsTable, withdrawalsTable, notificationsTable, wagerTransactionsTable } from "@workspace/db";
+import { eq, and, desc, ilike, count, sum, sql } from "drizzle-orm";
 import { authMiddleware } from "../middlewares/auth.js";
 import { RequestWithdrawalBody } from "@workspace/api-zod";
 
@@ -165,6 +165,43 @@ router.post("/me/withdrawals", async (req, res) => {
     transactionId: w.transactionId,
     createdAt: w.createdAt.toISOString(),
     updatedAt: w.updatedAt.toISOString(),
+  });
+});
+
+router.get("/me/wager-transactions", async (req, res) => {
+  const { affiliateId } = (req as any).auth;
+  const page = parseInt(String(req.query.page ?? "1"));
+  const limit = parseInt(String(req.query.limit ?? "30"));
+  const username = req.query.username ? String(req.query.username) : null;
+  const offset = (page - 1) * limit;
+
+  const where = username
+    ? and(eq(wagerTransactionsTable.affiliateId, affiliateId), ilike(wagerTransactionsTable.username, `%${username}%`))
+    : eq(wagerTransactionsTable.affiliateId, affiliateId);
+
+  const [{ total }] = await db.select({ total: count() }).from(wagerTransactionsTable).where(where);
+  const rows = await db.select().from(wagerTransactionsTable)
+    .where(where)
+    .orderBy(desc(wagerTransactionsTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json({
+    data: rows.map(r => ({
+      id: r.id,
+      affiliateId: r.affiliateId,
+      username: r.username,
+      wagerAmount: parseFloat(r.wagerAmount),
+      platformFeePercent: parseFloat(r.platformFeePercent),
+      platformRevenue: parseFloat(r.platformRevenue),
+      commissionPercent: parseFloat(r.commissionPercent),
+      commissionEarned: parseFloat(r.commissionEarned),
+      gameRef: r.gameRef,
+      createdAt: r.createdAt.toISOString(),
+    })),
+    total,
+    page,
+    limit,
   });
 });
 

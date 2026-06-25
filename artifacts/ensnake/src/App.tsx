@@ -18,6 +18,7 @@ import AffiliateStats from "@/pages/affiliate/stats";
 import AffiliateReferredUsers from "@/pages/affiliate/referred-users";
 import AffiliateWithdrawals from "@/pages/affiliate/withdrawals";
 import AffiliateNotifications from "@/pages/affiliate/notifications";
+import WagerTransactions from "@/pages/affiliate/wager-transactions";
 
 // Admin Pages
 import AdminDashboard from "@/pages/admin/dashboard";
@@ -75,6 +76,11 @@ function Router() {
       <Route path="/withdrawals">
         <AffiliateLayout>
           <ProtectedRoute component={AffiliateWithdrawals} allowedRole="affiliate" />
+        </AffiliateLayout>
+      </Route>
+      <Route path="/wager-history">
+        <AffiliateLayout>
+          <ProtectedRoute component={WagerTransactions} allowedRole="affiliate" />
         </AffiliateLayout>
       </Route>
       <Route path="/notifications">

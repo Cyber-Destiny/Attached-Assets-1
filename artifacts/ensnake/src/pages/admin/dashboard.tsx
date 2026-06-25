@@ -1,6 +1,6 @@
 import { useGetAdminStats, getGetAdminStatsQueryKey, useGetAdminDailyStats, getGetAdminDailyStatsQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatNaira } from "@/pages/affiliate/dashboard";
+import { formatNaira } from "@/lib/format";
 import { Users, UserCheck, UserPlus, Coins, Activity, TrendingUp, DollarSign, Wallet } from "lucide-react";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, AreaChart, Area } from "recharts";
 import { format } from "date-fns";

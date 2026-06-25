@@ -6,10 +6,7 @@ import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianG
 import { useState } from "react";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
-
-export function formatNaira(amount: number) {
-  return `₦${amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
+import { formatNaira } from "@/lib/format";
 
 export default function AffiliateDashboard() {
   const [copied, setCopied] = useState(false);

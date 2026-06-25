@@ -1,7 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcryptjs";
 import { db } from "@workspace/db";
-import { affiliatesTable, referredUsersTable, dailyStatsTable, withdrawalsTable } from "@workspace/db";
+import { affiliatesTable, referredUsersTable, dailyStatsTable, withdrawalsTable, wagerTransactionsTable } from "@workspace/db";
 import { eq, and, desc, ilike, count, sum, sql } from "drizzle-orm";
 import { authMiddleware, adminMiddleware } from "../middlewares/auth.js";
 import { CreateAffiliateBody, UpdateAffiliateBody } from "@workspace/api-zod";
@@ -246,6 +246,38 @@ router.get("/withdrawals", async (req, res) => {
   }));
 
   res.json({ data, total, page, limit });
+});
+
+router.get("/affiliates/:id/wager-transactions", async (req, res) => {
+  const affiliateId = parseInt(req.params.id);
+  const page = parseInt(String(req.query.page ?? "1"));
+  const limit = parseInt(String(req.query.limit ?? "30"));
+  const offset = (page - 1) * limit;
+
+  const [{ total }] = await db.select({ total: count() }).from(wagerTransactionsTable).where(eq(wagerTransactionsTable.affiliateId, affiliateId));
+  const rows = await db.select().from(wagerTransactionsTable)
+    .where(eq(wagerTransactionsTable.affiliateId, affiliateId))
+    .orderBy(desc(wagerTransactionsTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json({
+    data: rows.map(r => ({
+      id: r.id,
+      affiliateId: r.affiliateId,
+      username: r.username,
+      wagerAmount: parseFloat(r.wagerAmount),
+      platformFeePercent: parseFloat(r.platformFeePercent),
+      platformRevenue: parseFloat(r.platformRevenue),
+      commissionPercent: parseFloat(r.commissionPercent),
+      commissionEarned: parseFloat(r.commissionEarned),
+      gameRef: r.gameRef,
+      createdAt: r.createdAt.toISOString(),
+    })),
+    total,
+    page,
+    limit,
+  });
 });
 
 router.patch("/withdrawals/:id/approve", async (req, res) => {

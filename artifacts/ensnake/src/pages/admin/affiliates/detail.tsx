@@ -1,7 +1,7 @@
 import { useParams, Link } from "wouter";
 import { useGetAffiliate, getGetAffiliateQueryKey, useGetAffiliateStats, getGetAffiliateStatsQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatNaira } from "@/pages/affiliate/dashboard";
+import { formatNaira } from "@/lib/format";
 import { ArrowLeft, User, Mail, Calendar, Percent, Link as LinkIcon, Activity } from "lucide-react";
 import { format } from "date-fns";
 

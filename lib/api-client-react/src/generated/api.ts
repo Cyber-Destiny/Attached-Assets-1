@@ -32,6 +32,7 @@ import type {
   GetAdminDailyStatsParams,
   GetMyDailyStatsParams,
   GetMyReferredUsersParams,
+  GetMyWagerTransactionsParams,
   HealthStatus,
   ListAffiliatesParams,
   ListWithdrawalsParams,
@@ -39,6 +40,7 @@ import type {
   Notification,
   ReferredUserList,
   RegisterInput,
+  WagerTransactionList,
   Withdrawal,
   WithdrawalInput,
   WithdrawalList
@@ -668,6 +670,90 @@ export function useGetMyReferredUsers<TData = Awaited<ReturnType<typeof getMyRef
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetMyReferredUsersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMyWagerTransactionsUrl = (params?: GetMyWagerTransactionsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/affiliates/me/wager-transactions?${stringifiedParams}` : `/api/affiliates/me/wager-transactions`
+}
+
+/**
+ * @summary Get per-transaction wager and commission history for current affiliate
+ */
+export const getMyWagerTransactions = async (params?: GetMyWagerTransactionsParams, options?: RequestInit): Promise<WagerTransactionList> => {
+
+  return customFetch<WagerTransactionList>(getGetMyWagerTransactionsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMyWagerTransactionsQueryKey = (params?: GetMyWagerTransactionsParams,) => {
+    return [
+    `/api/affiliates/me/wager-transactions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetMyWagerTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof getMyWagerTransactions>>, TError = ErrorType<unknown>>(params?: GetMyWagerTransactionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyWagerTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMyWagerTransactionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyWagerTransactions>>> = ({ signal }) => getMyWagerTransactions(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMyWagerTransactions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMyWagerTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyWagerTransactions>>>
+export type GetMyWagerTransactionsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get per-transaction wager and commission history for current affiliate
+ */
+
+export function useGetMyWagerTransactions<TData = Awaited<ReturnType<typeof getMyWagerTransactions>>, TError = ErrorType<unknown>>(
+ params?: GetMyWagerTransactionsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyWagerTransactions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMyWagerTransactionsQueryOptions(params,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

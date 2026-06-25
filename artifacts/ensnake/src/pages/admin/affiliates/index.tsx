@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, ChevronLeft, ChevronRight, MoreVertical, Ban, CheckCircle, Eye } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
-import { formatNaira } from "@/pages/affiliate/dashboard";
+import { formatNaira } from "@/lib/format";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 

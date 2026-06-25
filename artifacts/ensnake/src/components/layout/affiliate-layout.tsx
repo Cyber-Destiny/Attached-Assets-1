@@ -10,8 +10,8 @@ import {
   Wallet, 
   Bell, 
   LogOut, 
-  ShieldCheck, 
-  Activity 
+  Activity,
+  ClipboardList
 } from "lucide-react";
 
 export function AffiliateLayout({ children }: { children: ReactNode }) {
@@ -53,6 +53,10 @@ export function AffiliateLayout({ children }: { children: ReactNode }) {
           <Link href="/withdrawals" className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent hover:text-primary transition-colors">
             <Wallet className="w-5 h-5" />
             <span className="font-medium">Payouts</span>
+          </Link>
+          <Link href="/wager-history" className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent hover:text-primary transition-colors">
+            <ClipboardList className="w-5 h-5" />
+            <span className="font-medium">Wager History</span>
           </Link>
           <Link href="/notifications" className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent hover:text-primary transition-colors">
             <Bell className="w-5 h-5" />

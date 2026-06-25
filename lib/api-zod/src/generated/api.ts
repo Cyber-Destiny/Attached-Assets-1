@@ -164,6 +164,37 @@ export const GetMyReferredUsersResponse = zod.object({
 
 
 /**
+ * @summary Get per-transaction wager and commission history for current affiliate
+ */
+export const getMyWagerTransactionsQueryPageDefault = 1;
+export const getMyWagerTransactionsQueryLimitDefault = 30;
+
+export const GetMyWagerTransactionsQueryParams = zod.object({
+  "page": zod.coerce.number().default(getMyWagerTransactionsQueryPageDefault),
+  "limit": zod.coerce.number().default(getMyWagerTransactionsQueryLimitDefault),
+  "username": zod.coerce.string().optional()
+})
+
+export const GetMyWagerTransactionsResponse = zod.object({
+  "data": zod.array(zod.object({
+  "id": zod.number(),
+  "affiliateId": zod.number(),
+  "username": zod.string(),
+  "wagerAmount": zod.number(),
+  "platformFeePercent": zod.number(),
+  "platformRevenue": zod.number(),
+  "commissionPercent": zod.number(),
+  "commissionEarned": zod.number(),
+  "gameRef": zod.string().nullish(),
+  "createdAt": zod.string()
+})),
+  "total": zod.number(),
+  "page": zod.number(),
+  "limit": zod.number()
+})
+
+
+/**
  * @summary Get withdrawal history for current affiliate
  */
 export const GetMyWithdrawalsResponseItem = zod.object({

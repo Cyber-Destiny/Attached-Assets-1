@@ -164,6 +164,34 @@ paths:
               schema:
                 $ref: "#/components/schemas/ReferredUserList"
 
+  /affiliates/me/wager-transactions:
+    get:
+      operationId: getMyWagerTransactions
+      tags: [affiliate]
+      summary: Get per-transaction wager and commission history for current affiliate
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 30
+        - name: username
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Wager transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WagerTransactionList"
+
   /affiliates/me/withdrawals:
     get:
       operationId: getMyWithdrawals
@@ -779,6 +807,46 @@ components:
           type: number
         pendingWithdrawals:
           type: number
+
+    WagerTransaction:
+      type: object
+      required: [id, affiliateId, username, wagerAmount, platformFeePercent, platformRevenue, commissionPercent, commissionEarned, createdAt]
+      properties:
+        id:
+          type: integer
+        affiliateId:
+          type: integer
+        username:
+          type: string
+        wagerAmount:
+          type: number
+        platformFeePercent:
+          type: number
+        platformRevenue:
+          type: number
+        commissionPercent:
+          type: number
+        commissionEarned:
+          type: number
+        gameRef:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    WagerTransactionList:
+      type: object
+      required: [data, total, page, limit]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/WagerTransaction"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
 
     Notification:
       type: object

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { db } from "@workspace/db";
-import { affiliatesTable, dailyStatsTable, referredUsersTable, notificationsTable } from "@workspace/db";
+import { affiliatesTable, dailyStatsTable, referredUsersTable, notificationsTable, wagerTransactionsTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 
 const router = Router();
@@ -191,6 +191,17 @@ router.post("/track/deposit", async (req, res) => {
   const commissionRate = parsed.data.commissionPercent ?? parseFloat(affiliate.commissionPercent);
   const commissionEarned = platformRevenue * (commissionRate / 100);
   const wasFirstDeposit = !referredUser.hasDeposited;
+
+  await db.insert(wagerTransactionsTable).values({
+    affiliateId: affiliate.id,
+    username,
+    wagerAmount: wagerAmount.toFixed(2),
+    platformFeePercent: platformFeePercent.toFixed(2),
+    platformRevenue: platformRevenue.toFixed(2),
+    commissionPercent: commissionRate.toFixed(2),
+    commissionEarned: commissionEarned.toFixed(2),
+    gameRef: (req.body.gameRef as string) || null,
+  });
 
   await db
     .update(referredUsersTable)

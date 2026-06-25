@@ -188,6 +188,27 @@ export interface AdminStats {
   pendingWithdrawals: number;
 }
 
+export interface WagerTransaction {
+  id: number;
+  affiliateId: number;
+  username: string;
+  wagerAmount: number;
+  platformFeePercent: number;
+  platformRevenue: number;
+  commissionPercent: number;
+  commissionEarned: number;
+  /** @nullable */
+  gameRef?: string | null;
+  createdAt: string;
+}
+
+export interface WagerTransactionList {
+  data: WagerTransaction[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
 export interface Notification {
   id: number;
   type: string;
@@ -204,6 +225,12 @@ export type GetMyReferredUsersParams = {
 page?: number;
 limit?: number;
 search?: string;
+};
+
+export type GetMyWagerTransactionsParams = {
+page?: number;
+limit?: number;
+username?: string;
 };
 
 export type GetAdminDailyStatsParams = {
