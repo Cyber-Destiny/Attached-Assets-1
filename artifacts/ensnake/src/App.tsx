@@ -1,5 +1,6 @@
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ApiError } from "@workspace/api-client-react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
@@ -26,7 +27,17 @@ import AdminAffiliates from "@/pages/admin/affiliates/index";
 import AdminAffiliateDetail from "@/pages/admin/affiliates/detail";
 import AdminWithdrawals from "@/pages/admin/withdrawals";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (failureCount, error) => {
+        if (error instanceof ApiError && error.status === 401) return false;
+        return failureCount < 2;
+      },
+      staleTime: 30_000,
+    },
+  },
+});
 
 function ProtectedRoute({ component: Component, allowedRole }: { component: any, allowedRole?: "admin" | "affiliate" }) {
   const { isAuthenticated, role } = useAuth();
