@@ -41,6 +41,10 @@ router.post("/login", async (req, res) => {
     res.status(401).json({ error: "Invalid credentials" });
     return;
   }
+  if (affiliate.status === "pending") {
+    res.status(403).json({ error: "Your application is pending admin approval." });
+    return;
+  }
   if (affiliate.status === "suspended") {
     res.status(401).json({ error: "Account suspended" });
     return;
@@ -74,20 +78,19 @@ router.post("/register", async (req, res) => {
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const [affiliate] = await db.insert(affiliatesTable).values({
+  await db.insert(affiliatesTable).values({
     fullName,
     email,
     username,
     referralCode: referralCode.toUpperCase(),
     passwordHash,
     commissionPercent: "20",
-    status: "active",
+    status: "pending",
     role: "affiliate",
     emailVerified: false,
-  }).returning();
+  });
 
-  const token = signToken({ affiliateId: affiliate.id, role: affiliate.role });
-  res.status(201).json({ token, affiliate: formatAffiliate(affiliate) });
+  res.status(201).json({ message: "Application submitted. Awaiting admin approval." });
 });
 
 router.post("/forgot-password", async (req, res) => {

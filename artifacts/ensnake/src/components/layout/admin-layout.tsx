@@ -9,7 +9,8 @@ import {
   Wallet, 
   LogOut, 
   ShieldAlert, 
-  Activity 
+  Activity,
+  ClipboardList
 } from "lucide-react";
 
 export function AdminLayout({ children }: { children: ReactNode }) {
@@ -43,6 +44,10 @@ export function AdminLayout({ children }: { children: ReactNode }) {
           <Link href="/admin/affiliates" className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent hover:text-primary transition-colors">
             <Users className="w-5 h-5" />
             <span className="font-medium">Affiliates</span>
+          </Link>
+          <Link href="/admin/applications" className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent hover:text-primary transition-colors">
+            <ClipboardList className="w-5 h-5" />
+            <span className="font-medium">Applications</span>
           </Link>
           <Link href="/admin/withdrawals" className="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent hover:text-primary transition-colors">
             <Wallet className="w-5 h-5" />

@@ -26,6 +26,7 @@ import AdminDashboard from "@/pages/admin/dashboard";
 import AdminAffiliates from "@/pages/admin/affiliates/index";
 import AdminAffiliateDetail from "@/pages/admin/affiliates/detail";
 import AdminWithdrawals from "@/pages/admin/withdrawals";
+import AdminApplications from "@/pages/admin/applications";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -119,6 +120,11 @@ function Router() {
       <Route path="/admin/withdrawals">
         <AdminLayout>
           <ProtectedRoute component={AdminWithdrawals} allowedRole="admin" />
+        </AdminLayout>
+      </Route>
+      <Route path="/admin/applications">
+        <AdminLayout>
+          <ProtectedRoute component={AdminApplications} allowedRole="admin" />
         </AdminLayout>
       </Route>
 

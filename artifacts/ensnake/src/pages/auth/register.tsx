@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { useLocation, Link } from "wouter";
+import { Link } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Activity } from "lucide-react";
+import { Activity, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { useRegister } from "@workspace/api-client-react";
-import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button";
@@ -31,8 +30,7 @@ const registerSchema = z.object({
 });
 
 export default function Register() {
-  const [, setLocation] = useLocation();
-  const { setToken } = useAuth();
+  const [submitted, setSubmitted] = useState(false);
   const { toast } = useToast();
   
   const form = useForm<z.infer<typeof registerSchema>>({
@@ -48,18 +46,13 @@ export default function Register() {
 
   const registerMutation = useRegister({
     mutation: {
-      onSuccess: (data) => {
-        setToken(data.token);
-        toast({
-          title: "Registration successful",
-          description: "Welcome to the ENSNAKE Affiliate Program.",
-        });
-        setLocation("/dashboard");
+      onSuccess: () => {
+        setSubmitted(true);
       },
       onError: (error: any) => {
         toast({
           title: "Registration failed",
-          description: error?.data?.message || "There was an error creating your account.",
+          description: error?.data?.error || error?.data?.message || "There was an error submitting your application.",
           variant: "destructive",
         });
       },
@@ -76,6 +69,34 @@ export default function Register() {
         <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-primary/10 blur-[120px] rounded-full"></div>
         <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-primary/5 blur-[100px] rounded-full"></div>
       </div>
+
+      {submitted ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4 }}
+          className="w-full max-w-md z-10 text-center"
+        >
+          <div className="bg-card/50 backdrop-blur border border-primary/20 rounded-xl p-10 shadow-2xl shadow-primary/5 space-y-6">
+            <div className="flex justify-center">
+              <div className="bg-primary/10 p-4 rounded-full border border-primary/20">
+                <CheckCircle2 className="w-12 h-12 text-primary" />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-white">Application Submitted</h2>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Your affiliate application is under review. The admin will approve your account shortly — you'll be able to log in once approved.
+              </p>
+            </div>
+            <Link href="/login">
+              <button className="w-full bg-primary text-black font-bold uppercase tracking-wider py-2.5 rounded-md hover:bg-primary/90 transition-colors text-sm">
+                Back to Login
+              </button>
+            </Link>
+          </div>
+        </motion.div>
+      ) : (
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -193,6 +214,7 @@ export default function Register() {
           </CardFooter>
         </Card>
       </motion.div>
+      )}
     </div>
   );
 }

@@ -182,6 +182,41 @@ router.patch("/affiliates/:id/activate", async (req, res) => {
   res.json(formatAffiliate(a));
 });
 
+router.patch("/affiliates/:id/approve", async (req, res) => {
+  const id = parseInt(req.params.id);
+  const body = req.body as { commissionPercent?: number };
+  const updates: any = { status: "active", updatedAt: new Date() };
+  if (body.commissionPercent !== undefined) {
+    updates.commissionPercent = String(body.commissionPercent);
+  }
+  const [a] = await db.update(affiliatesTable).set(updates).where(eq(affiliatesTable.id, id)).returning();
+  if (!a) { res.status(404).json({ error: "Not found" }); return; }
+  res.json(formatAffiliate(a));
+});
+
+router.patch("/affiliates/:id/reject", async (req, res) => {
+  const id = parseInt(req.params.id);
+  await db.delete(affiliatesTable).where(eq(affiliatesTable.id, id));
+  res.json({ message: "Application rejected and removed." });
+});
+
+router.get("/applications", async (req, res) => {
+  const page = parseInt(String(req.query.page ?? "1"));
+  const limit = parseInt(String(req.query.limit ?? "20"));
+  const offset = (page - 1) * limit;
+
+  const [{ total }] = await db.select({ total: count() }).from(affiliatesTable)
+    .where(eq(affiliatesTable.status, "pending"));
+
+  const affiliates = await db.select().from(affiliatesTable)
+    .where(eq(affiliatesTable.status, "pending"))
+    .orderBy(desc(affiliatesTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json({ data: affiliates.map(formatAffiliate), total, page, limit });
+});
+
 router.get("/affiliates/:id/stats", async (req, res) => {
   const affiliateId = parseInt(req.params.id);
 
